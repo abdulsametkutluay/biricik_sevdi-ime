@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta property="og:title" content="Biricik Hamsime 💜">
-    <meta property="og:description" content="Sana özel küçük bir sürpriz...">
+    <meta property="og:description" content="Sana özel küçük bir sürpriz... (Sesi açmayı unutma)">
     <meta property="og:type" content="website">
     <title>Biricik Hamsime</title>
     <style>
@@ -22,6 +22,73 @@
             display: block;
             width: 100%;
             height: 100%;
+        }
+        #baslat-ekrani {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(28, 7, 56, 0.94) 0%, rgba(5, 1, 12, 0.98) 100%);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+            cursor: pointer;
+            text-align: center;
+            padding: 20px;
+        }
+        #baslat-ekrani.gizle {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .baslat-kalp {
+            font-size: 54px;
+            margin-bottom: 16px;
+            animation: nabizAtis 1.4s infinite ease-in-out;
+            filter: drop-shadow(0 0 18px rgba(168, 85, 247, 0.9));
+        }
+        @keyframes nabizAtis {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.16); }
+        }
+        .baslat-buton {
+            background: linear-gradient(135deg, #7e22ce, #6a0dad);
+            border: 1px solid rgba(216, 180, 254, 0.5);
+            color: #ffffff;
+            padding: 14px 32px;
+            border-radius: 999px;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            box-shadow: 0 0 28px rgba(106, 13, 173, 0.75);
+            cursor: pointer;
+        }
+        .baslat-alt {
+            margin-top: 12px;
+            font-size: 12px;
+            color: #d8b4fe;
+            opacity: 0.85;
+        }
+        #ses-btn {
+            position: fixed;
+            top: 18px;
+            right: 18px;
+            z-index: 30;
+            background: rgba(24, 8, 48, 0.85);
+            border: 1px solid rgba(168, 85, 247, 0.55);
+            color: #f3e8ff;
+            padding: 9px 15px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            box-shadow: 0 0 15px rgba(106, 13, 173, 0.45);
+            display: none;
         }
         #geri-sayim-kutu {
             position: fixed;
@@ -71,6 +138,20 @@
     </style>
 </head>
 <body>
+    <div id="baslat-ekrani">
+        <div class="baslat-kalp">💜</div>
+        <button class="baslat-buton" type="button">Sürprizi Aç</button>
+        <div class="baslat-alt">Müzik ve animasyon için dokun</div>
+    </div>
+
+    <button id="ses-btn" type="button">🔊 Müzik Açık</button>
+
+    <!-- Hem müzik.mp3 hem muzik.mp3 adını otomatik tanır -->
+    <audio id="ozel-muzik" loop playsinline preload="auto">
+        <source src="./m%C3%BCzik.mp3" type="audio/mpeg">
+        <source src="./muzik.mp3" type="audio/mpeg">
+    </audio>
+
     <canvas id="sahne"></canvas>
 
     <div id="geri-sayim-kutu">
@@ -100,7 +181,50 @@
         setInterval(geriSayimiGuncelle, 1000);
         geriSayimiGuncelle();
 
-        // 2. SAHNE KURULUMU
+        // 2. MÜZİK VE BAŞLATMA KONTROLÜ
+        const audioEl = document.getElementById('ozel-muzik');
+        const sesBtn = document.getElementById('ses-btn');
+        const baslatEkrani = document.getElementById('baslat-ekrani');
+        let sahneBasladi = false;
+        let acilis = 0;
+        let zaman = 0;
+
+        function baslatHerSeyi() {
+            if (!sahneBasladi) {
+                sahneBasladi = true;
+                baslatEkrani.classList.add('gizle');
+                sesBtn.style.display = 'block';
+            }
+            audioEl.muted = false;
+            audioEl.volume = 1.0;
+            const istek = audioEl.play();
+            if (istek !== undefined) {
+                istek.then(() => {
+                    sesBtn.textContent = '🔊 Müzik Açık';
+                }).catch(() => {
+                    sesBtn.textContent = '▶️ Müziği Başlat';
+                });
+            }
+        }
+
+        baslatEkrani.addEventListener('click', baslatHerSeyi);
+        baslatEkrani.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            baslatHerSeyi();
+        }, { passive: false });
+
+        sesBtn.addEventListener('click', () => {
+            if (audioEl.paused) {
+                audioEl.play().then(() => {
+                    sesBtn.textContent = '🔊 Müzik Açık';
+                });
+            } else {
+                audioEl.pause();
+                sesBtn.textContent = '🔇 Müzik Kapalı';
+            }
+        });
+
+        // 3. SAHNE VE ÇİZİMLER
         const canvas = document.getElementById('sahne');
         const ctx = canvas.getContext('2d');
         let W, H, dpr;
@@ -136,7 +260,7 @@
             hiz: 0.015 + Math.random() * 0.02
         }));
 
-        // KAPALI BEYAZ ŞAKAYIK GONCASI ÇİZİCİ
+        // KAPALI BEYAZ ŞAKAYIK GONCASI
         function sakayikOlustur() {
             const c = document.createElement('canvas');
             c.width = 360;
@@ -195,26 +319,23 @@
         }
         const sakayikResmi = sakayikOlustur();
 
-        // DÜZELTİLMİŞ TEK PARÇA, DOLGUN VE SİMETRİK KALP YOLU
+        // SİMETRİK KALP YOLU
         function kalpYolu(boyut) {
-            const s = boyut / 16; // Standart 16 birimlik matematiksel kalp ölçeği
+            const s = boyut / 16;
             ctx.beginPath();
             ctx.moveTo(0, -4.5 * s);
-            // Sol lob (yumuşak, geniş kavis)
             ctx.bezierCurveTo(-4.5 * s, -12.5 * s, -17.5 * s, -6.5 * s, -16.5 * s, 3.5 * s);
             ctx.bezierCurveTo(-15.5 * s, 11.5 * s, -5.5 * s, 15.5 * s, 0, 19.5 * s);
-            // Sağ lob (tam simetrik kapanış)
             ctx.bezierCurveTo(5.5 * s, 15.5 * s, 15.5 * s, 11.5 * s, 16.5 * s, 3.5 * s);
             ctx.bezierCurveTo(17.5 * s, -6.5 * s, 4.5 * s, -12.5 * s, 0, -4.5 * s);
             ctx.closePath();
         }
 
-        // #6a0dad MOR KALP VE İÇİNE TAM SığAN BEYAZ YAZI
+        // #6a0dad MOR KALP VE İÇİNE TAM OTURAN BEYAZ YAZI
         function morKalpCiz(merkezX, merkezY, boyut, yaziOpaklik) {
             ctx.save();
             ctx.translate(merkezX, merkezY);
 
-            // Arka mor ışık halesi
             const hale = ctx.createRadialGradient(0, boyut * 0.15, boyut * 0.1, 0, boyut * 0.15, boyut * 1.5);
             hale.addColorStop(0, 'rgba(106, 13, 173, 0.55)');
             hale.addColorStop(0.6, 'rgba(106, 13, 173, 0.16)');
@@ -224,7 +345,6 @@
             ctx.arc(0, boyut * 0.15, boyut * 1.5, 0, Math.PI * 2);
             ctx.fill();
 
-            // 3D Derinlik katmanları
             const derinlikKatman = 10;
             for (let d = derinlikKatman; d >= 0; d--) {
                 ctx.save();
@@ -232,10 +352,10 @@
                 kalpYolu(boyut);
                 if (d === 0) {
                     const grad = ctx.createRadialGradient(-boyut * 0.3, -boyut * 0.15, boyut * 0.05, 0, boyut * 0.2, boyut * 1.3);
-                    grad.addColorStop(0, '#9b30ff');   // Parlak ışık vurgunu
-                    grad.addColorStop(0.4, '#6a0dad');  // Tam #6a0dad mor
-                    grad.addColorStop(0.85, '#4b0082'); // Derin mor gölge
-                    grad.addColorStop(1, '#2b004a');    // Kenar hattı
+                    grad.addColorStop(0, '#9b30ff');
+                    grad.addColorStop(0.4, '#6a0dad');
+                    grad.addColorStop(0.85, '#4b0082');
+                    grad.addColorStop(1, '#2b004a');
                     ctx.fillStyle = grad;
                     ctx.shadowColor = 'rgba(106, 13, 173, 0.85)';
                     ctx.shadowBlur = 26;
@@ -251,10 +371,8 @@
                 ctx.restore();
             }
 
-            // YAZIYI KALBİN İÇİNE TAM SığDIR VE ORTALA
             if (yaziOpaklik > 0.01) {
                 ctx.save();
-                // Yazının hiçbir koşulda kalp dışına taşmaması için kalp sınırını kırpma alanı yap
                 kalpYolu(boyut);
                 ctx.clip();
 
@@ -262,7 +380,6 @@
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
 
-                // Kalbin iç genişliğine (yaklaşık 1.85 * boyut) tam oturan font boyutu
                 const fontBoyutu = Math.max(13, Math.round(boyut * 0.142));
                 ctx.font = `800 ${fontBoyutu}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
 
@@ -273,7 +390,6 @@
                 ctx.shadowColor = 'rgba(255, 255, 255, 0.9)';
                 ctx.shadowBlur = 10;
 
-                // Kalbin en geniş gövde merkezi (y = +0.18 * boyut)
                 const yaziMerkezY = boyut * 0.18;
                 const satirAraligi = fontBoyutu * 0.68;
 
@@ -289,9 +405,6 @@
             ctx.restore();
         }
 
-        let acilis = 0;
-        let zaman = 0;
-
         function ciz() {
             requestAnimationFrame(ciz);
             zaman += 0.03;
@@ -301,7 +414,6 @@
 
             ctx.clearRect(0, 0, W, H);
 
-            // Arka plan yıldızları
             for (const y of yildizlar) {
                 y.faz += y.hiz;
                 const op = 0.25 + Math.sin(y.faz) * 0.35;
@@ -316,13 +428,12 @@
             const merkezY = H * (dikeyEkran ? 0.40 : 0.43) + egimY * 0.5;
             const temelBoyut = dikeyEkran ? Math.min(W * 0.36, H * 0.23) : Math.min(W * 0.21, H * 0.32);
 
-            if (acilis < 1) acilis += 0.025;
+            if (sahneBasladi && acilis < 1) acilis += 0.025;
             const yumusakAcilis = 1 - Math.pow(1 - Math.min(acilis, 1), 3);
-            const nabiz = acilis >= 1 ? (1 + Math.sin(zaman * 2.5) * 0.03) : yumusakAcilis;
+            const nabiz = acilis >= 1 ? (1 + Math.sin(zaman * 2.5) * 0.03) : Math.max(0.01, yumusakAcilis);
             const kalpBoyut = temelBoyut * nabiz;
             const yaziOpaklik = acilis > 0.55 ? Math.min((acilis - 0.55) * 2.2, 1) : 0;
 
-            // Yan taraflardaki kapalı beyaz şakayık buketleri
             const cicekBoyut = temelBoyut * (dikeyEkran ? 0.72 : 0.82);
             const yatayUzaklik = dikeyEkran ? temelBoyut * 1.15 : temelBoyut * 1.45;
 
@@ -335,8 +446,9 @@
             ctx.drawImage(sakayikResmi, sagX - cicekBoyut * 0.5, merkezY - cicekBoyut * 0.65 + Math.sin(zaman + 1) * 4, cicekBoyut, cicekBoyut);
             ctx.drawImage(sakayikResmi, sagX - cicekBoyut * 0.47, merkezY + cicekBoyut * 0.22 + Math.cos(zaman * 1.1 + 1) * 4, cicekBoyut * 0.82, cicekBoyut * 0.82);
 
-            // Ortadaki #6a0dad mor kalp ve içindeki yazı
-            morKalpCiz(merkezX, merkezY, kalpBoyut, yaziOpaklik);
+            if (sahneBasladi) {
+                morKalpCiz(merkezX, merkezY, kalpBoyut, yaziOpaklik);
+            }
         }
 
         ciz();
