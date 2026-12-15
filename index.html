@@ -8,12 +8,12 @@
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             overflow: hidden;
-            background: radial-gradient(circle at center, #1b0933 0%, #06020d 100%);
+            background: radial-gradient(circle at center, #140529 0%, #04010a 100%);
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             color: #ffffff;
+            width: 100vw;
+            height: 100vh;
         }
-
-        /* Sayfanın alt ortasındaki 16 Ocak geri sayımı */
         #geri-sayim-kutu {
             position: absolute;
             bottom: 24px;
@@ -21,12 +21,12 @@
             transform: translateX(-50%);
             text-align: center;
             z-index: 20;
-            background: rgba(24, 10, 44, 0.65);
-            border: 1px solid rgba(210, 140, 255, 0.35);
+            background: rgba(18, 5, 38, 0.78);
+            border: 1px solid rgba(155, 85, 255, 0.45);
             backdrop-filter: blur(10px);
             padding: 12px 26px;
             border-radius: 16px;
-            box-shadow: 0 0 25px rgba(155, 60, 255, 0.3);
+            box-shadow: 0 0 28px rgba(106, 13, 173, 0.45);
             pointer-events: none;
             min-width: 300px;
         }
@@ -34,7 +34,7 @@
             font-size: 12px;
             text-transform: uppercase;
             letter-spacing: 2px;
-            color: #e0b3ff;
+            color: #cfa6ff;
             margin-bottom: 6px;
         }
         #sayac {
@@ -43,36 +43,15 @@
             gap: 16px;
             font-variant-numeric: tabular-nums;
         }
-        .zaman-birim {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-        .zaman-sayi {
-            font-size: 22px;
-            font-weight: 700;
-            color: #ffffff;
-            text-shadow: 0 0 12px rgba(200, 110, 255, 0.9);
-        }
-        .zaman-etiket {
-            font-size: 10px;
-            color: #cbb0e6;
-            letter-spacing: 1px;
-        }
-        #durum {
-            position: absolute;
-            top: 20px;
-            width: 100%;
-            text-align: center;
-            color: #ff99cc;
-            z-index: 30;
-        }
+        .zaman-birim { display: flex; flex-direction: column; align-items: center; }
+        .zaman-sayi { font-size: 22px; font-weight: 700; color: #ffffff; text-shadow: 0 0 12px rgba(106, 13, 173, 0.95); }
+        .zaman-etiket { font-size: 10px; color: #b594e6; letter-spacing: 1px; }
+        #durum { position: absolute; top: 20px; width: 100%; text-align: center; color: #d4a6ff; z-index: 30; }
     </style>
 </head>
 <body>
     <div id="durum">Yükleniyor...</div>
 
-    <!-- Alt Ortadaki 16 Ocak Geri Sayımı -->
     <div id="geri-sayim-kutu">
         <div id="geri-sayim-baslik">16 Ocak'a Kalan Süre</div>
         <div id="sayac">
@@ -85,18 +64,266 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-
     <script>
-        // 1. GERİ SAYIM MANTIĞI (16 Ocak)
         function geriSayimiGuncelle() {
             const simdi = new Date();
             let hedefYil = simdi.getFullYear();
             let hedefTarih = new Date(hedefYil, 0, 16, 0, 0, 0);
-
-            if (simdi > hedefTarih) {
-                hedefTarih = new Date(hedefYil + 1, 0, 16, 0, 0, 0);
-            }
+            if (simdi > hedefTarih) hedefTarih = new Date(hedefYil + 1, 0, 16, 0, 0, 0);
 
             const fark = hedefTarih - simdi;
-            const gun = Math.floor(fark / (1000 * 60 * 60 * 24));
-            const saat =
+            document.getElementById('gun').innerText = String(Math.floor(fark / 86400000)).padStart(2, '0');
+            document.getElementById('saat').innerText = String(Math.floor((fark / 3600000) % 24)).padStart(2, '0');
+            document.getElementById('dakika').innerText = String(Math.floor((fark / 60000) % 60)).padStart(2, '0');
+            document.getElementById('saniye').innerText = String(Math.floor((fark / 1000) % 60)).padStart(2, '0');
+        }
+        setInterval(geriSayimiGuncelle, 1000);
+        geriSayimiGuncelle();
+
+        const durumDiv = document.getElementById('durum');
+        if (typeof THREE === 'undefined') {
+            durumDiv.innerText = "HATA: İnternet bağlantısı gerekli.";
+        } else {
+            durumDiv.style.display = 'none';
+            baslat3D();
+        }
+
+        function baslat3D() {
+            const scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x060112, 0.011);
+
+            const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+            function kameraKonumuAyarla() {
+                const oran = window.innerWidth / window.innerHeight;
+                camera.position.set(0, 1.4, oran < 1 ? 38 : 25);
+            }
+            kameraKonumuAyarla();
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            document.body.appendChild(renderer.domElement);
+
+            const controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.enablePan = false;
+            controls.minDistance = 14;
+            controls.maxDistance = 55;
+
+            // NÖTR BEYAZ VE #6a0dad MOR IŞIKLAR
+            scene.add(new THREE.AmbientLight(0xffffff, 0.95));
+
+            const ustIsik = new THREE.DirectionalLight(0xffffff, 1.2);
+            ustIsik.position.set(5, 15, 20);
+            scene.add(ustIsik);
+
+            const morIsik = new THREE.PointLight(0x6a0dad, 2.0, 45);
+            morIsik.position.set(0, 2, 12);
+            scene.add(morIsik);
+
+            // 1. TAM #6a0dad MOR BÜTÜN KALP
+            const kalpGrup = new THREE.Group();
+            kalpGrup.position.set(0, 1.6, 0);
+            scene.add(kalpGrup);
+
+            const kalpSekli = new THREE.Shape();
+            kalpSekli.moveTo(0, 2.2);
+            kalpSekli.bezierCurveTo(0, 2.2, -0.5, 3.8, -2.6, 3.8);
+            kalpSekli.bezierCurveTo(-5.6, 3.8, -5.6, 0.2, -5.6, 0.2);
+            kalpSekli.bezierCurveTo(-5.6, -2.4, -2.8, -4.8, 0, -6.6);
+            kalpSekli.bezierCurveTo(2.8, -4.8, 5.6, -2.4, 5.6, 0.2);
+            kalpSekli.bezierCurveTo(5.6, 0.2, 5.6, 3.8, 2.6, 3.8);
+            kalpSekli.bezierCurveTo(1.1, 3.8, 0, 2.2, 0, 2.2);
+
+            const kalpGeo = new THREE.ExtrudeGeometry(kalpSekli, {
+                depth: 2.2, bevelEnabled: true, bevelSegments: 18,
+                steps: 2, bevelSize: 1.15, bevelThickness: 1.25, curveSegments: 40
+            });
+            kalpGeo.center();
+
+            const kalpMat = new THREE.MeshStandardMaterial({
+                color: 0x6a0dad,
+                emissive: 0x3b0463,
+                emissiveIntensity: 0.45,
+                roughness: 0.28,
+                metalness: 0.08
+            });
+            kalpGrup.add(new THREE.Mesh(kalpGeo, kalpMat));
+
+            // 2. KALBİN İÇİNDE BÜYÜK VE NET BEYAZ YAZI
+            const canvas = document.createElement('canvas');
+            canvas.width = 1400;
+            canvas.height = 700;
+            const ctx = canvas.getContext('2d');
+
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.lineJoin = 'round';
+            ctx.strokeStyle = 'rgba(26, 2, 46, 0.9)';
+            ctx.lineWidth = 15;
+            ctx.fillStyle = '#ffffff';
+            ctx.shadowColor = 'rgba(255, 255, 255, 0.95)';
+            ctx.shadowBlur = 16;
+
+            ctx.font = '800 105px "Segoe UI", Arial, sans-serif';
+            ctx.strokeText('Seni çok seviyorum', 700, 275);
+            ctx.fillText('Seni çok seviyorum', 700, 275);
+
+            ctx.font = '800 112px "Segoe UI", Arial, sans-serif';
+            ctx.strokeText('biricik hamsim', 700, 415);
+            ctx.fillText('biricik hamsim', 700, 415);
+
+            const yaziTex = new THREE.CanvasTexture(canvas);
+            yaziTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+
+            const yaziMat = new THREE.MeshBasicMaterial({
+                map: yaziTex,
+                transparent: true,
+                opacity: 0,
+                depthWrite: false
+            });
+
+            const yaziMesh = new THREE.Mesh(new THREE.PlaneGeometry(9.0, 4.5), yaziMat);
+            yaziMesh.position.set(0, 0.25, 2.42);
+            kalpGrup.add(yaziMesh);
+
+            // 3. YAN TARAFLARDA GERÇEKÇİ KAPALI BEYAZ ŞAKAYIK GÖRSELLERİ
+            function gercekciSakayikDokusu() {
+                const c = document.createElement('canvas');
+                c.width = 600;
+                c.height = 600;
+                const g = c.getContext('2d');
+                const cx = 300, cy = 300;
+
+                // Arka yaprak çanakları (yeşil)
+                for (let i = 0; i < 7; i++) {
+                    const a = (i / 7) * Math.PI * 2;
+                    g.save();
+                    g.translate(cx + Math.cos(a) * 145, cy + Math.sin(a) * 145);
+                    g.rotate(a);
+                    g.fillStyle = '#2e5934';
+                    g.beginPath();
+                    g.ellipse(25, 0, 55, 24, 0, 0, Math.PI * 2);
+                    g.fill();
+                    g.restore();
+                }
+
+                // Kat kat kapalı beyaz şakayık taç yaprakları
+                const katmanSayisi = 7;
+                for (let k = 0; k < katmanSayisi; k++) {
+                    const oran = 1 - k / katmanSayisi;
+                    const yaricap = 175 * oran + 25;
+                    const yaprakAdet = Math.max(5, Math.round(12 * oran));
+
+                    for (let j = 0; j < yaprakAdet; j++) {
+                        const aci = (j / yaprakAdet) * Math.PI * 2 + k * 0.75;
+                        const px = cx + Math.cos(aci) * (yaricap * 0.42);
+                        const py = cy + Math.sin(aci) * (yaricap * 0.42);
+
+                        g.save();
+                        g.translate(px, py);
+                        g.rotate(aci + Math.PI / 2);
+
+                        const grad = g.createRadialGradient(0, -yaricap * 0.15, 8, 0, 0, yaricap * 0.75);
+                        grad.addColorStop(0, '#ffffff');
+                        grad.addColorStop(0.7, '#f7f8fc');
+                        grad.addColorStop(1, '#dce0eb');
+
+                        g.fillStyle = grad;
+                        g.shadowColor = 'rgba(20, 25, 45, 0.28)';
+                        g.shadowBlur = 14;
+                        g.shadowOffsetY = 4;
+
+                        g.beginPath();
+                        g.ellipse(0, 0, yaricap * 0.56, yaricap * 0.44, 0, 0, Math.PI * 2);
+                        g.fill();
+
+                        g.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+                        g.lineWidth = 2;
+                        g.stroke();
+                        g.restore();
+                    }
+                }
+                return new THREE.CanvasTexture(c);
+            }
+
+            const yedekDoku = gercekciSakayikDokusu();
+            const sakayikMat = new THREE.SpriteMaterial({
+                map: yedekDoku,
+                transparent: true
+            });
+
+            // Eğer klasöre 'sakayik.png' adıyla resim koyarsan otomatik onu yükler
+            new THREE.TextureLoader().load('sakayik.png', (yuklenenDoku) => {
+                sakayikMat.map = yuklenenDoku;
+                sakayikMat.needsUpdate = true;
+            });
+
+            function sakayikEkle(x, y, z, boyut) {
+                const sprite = new THREE.Sprite(sakayikMat);
+                sprite.position.set(x, y, z);
+                sprite.scale.set(boyut, boyut, 1);
+                scene.add(sprite);
+                return sprite;
+            }
+
+            // Sol ve sağ taraftaki kapalı beyaz şakayık buketleri
+            const s1 = sakayikEkle(-8.6, 2.6, -0.3, 6.2);
+            const s2 = sakayikEkle(-7.6, -1.5, 0.6, 5.2);
+            const s3 = sakayikEkle(-9.8, -0.3, -0.8, 4.6);
+
+            const d1 = sakayikEkle(8.6, 2.6, -0.3, 6.2);
+            const d2 = sakayikEkle(7.6, -1.5, 0.6, 5.2);
+            const d3 = sakayikEkle(9.8, -0.3, -0.8, 4.6);
+
+            // Arka planda hafif parıltı tozları
+            const yildizGeo = new THREE.BufferGeometry();
+            const yildizPoz = new Float32Array(250 * 3);
+            for (let i = 0; i < yildizPoz.length; i++) yildizPoz[i] = (Math.random() - 0.5) * 55;
+            yildizGeo.setAttribute('position', new THREE.BufferAttribute(yildizPoz, 3));
+            const yildizlar = new THREE.Points(yildizGeo, new THREE.PointsMaterial({ color: 0xc99eff, size: 0.17, transparent: true, opacity: 0.6 }));
+            scene.add(yildizlar);
+
+            kalpGrup.scale.set(0.01, 0.01, 0.01);
+            let acilis = 0, zaman = 0;
+
+            function animate() {
+                requestAnimationFrame(animate);
+                zaman += 0.025;
+
+                if (acilis < 1) {
+                    acilis += 0.018;
+                    const s = 1 - Math.pow(1 - Math.min(acilis, 1), 3);
+                    kalpGrup.scale.set(s, s, s);
+                } else {
+                    const nabiz = 1 + Math.sin(zaman * 2.4) * 0.028;
+                    kalpGrup.scale.set(nabiz, nabiz, nabiz);
+                    if (yaziMat.opacity < 1) yaziMat.opacity += 0.025;
+                }
+
+                kalpGrup.rotation.y = Math.sin(zaman * 0.45) * 0.12;
+
+                // Şakayıkların hafif süzülme hareketi
+                s1.position.y = 2.6 + Math.sin(zaman * 0.9) * 0.15;
+                s2.position.y = -1.5 + Math.cos(zaman * 1.0) * 0.15;
+                d1.position.y = 2.6 + Math.sin(zaman * 0.9 + 1) * 0.15;
+                d2.position.y = -1.5 + Math.cos(zaman * 1.0 + 1) * 0.15;
+
+                yildizlar.rotation.y += 0.0007;
+
+                controls.update();
+                renderer.render(scene, camera);
+            }
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                kameraKonumuAyarla();
+            });
+
+            animate();
+        }
+    </script>
+</body>
+</html>
