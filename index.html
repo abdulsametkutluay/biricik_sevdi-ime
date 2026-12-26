@@ -1,463 +1,490 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta property="og:title" content="Biricik Hamsime 💜">
-    <meta property="og:description" content="Sana özel küçük bir sürpriz... (Sesi açmayı unutma)">
-    <meta property="og:type" content="website">
-    <title>Biricik Hamsime</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-        html, body {
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            background-color: #05010c;
-            background-image:
-                radial-gradient(circle at center, rgba(24, 6, 48, 0.35) 0%, rgba(5, 1, 12, 0.72) 100%),
-                url('./arkaplan.jpg');
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            color: #ffffff;
-            touch-action: none;
-        }
-        canvas {
-            display: block;
-            width: 100%;
-            height: 100%;
-            background: transparent;
-        }
-        #baslat-ekrani {
-            position: fixed;
-            inset: 0;
-            background: radial-gradient(circle at center, rgba(28, 7, 56, 0.82) 0%, rgba(5, 1, 12, 0.92) 100%);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            z-index: 100;
-            transition: opacity 0.8s ease, visibility 0.8s ease;
-            cursor: pointer;
-            text-align: center;
-            padding: 20px;
-        }
-        #baslat-ekrani.gizle {
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-        }
-        .baslat-kalp {
-            font-size: 54px;
-            margin-bottom: 16px;
-            animation: nabizAtis 1.4s infinite ease-in-out;
-            filter: drop-shadow(0 0 18px rgba(168, 85, 247, 0.9));
-        }
-        @keyframes nabizAtis {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.16); }
-        }
-        .baslat-buton {
-            background: linear-gradient(135deg, #7e22ce, #6a0dad);
-            border: 1px solid rgba(216, 180, 254, 0.5);
-            color: #ffffff;
-            padding: 14px 32px;
-            border-radius: 999px;
-            font-size: 16px;
-            font-weight: 700;
-            letter-spacing: 0.8px;
-            box-shadow: 0 0 28px rgba(106, 13, 173, 0.75);
-            cursor: pointer;
-        }
-        .baslat-alt {
-            margin-top: 12px;
-            font-size: 12px;
-            color: #d8b4fe;
-            opacity: 0.85;
-        }
-        #ses-btn {
-            position: fixed;
-            top: 18px;
-            right: 18px;
-            z-index: 30;
-            background: rgba(24, 8, 48, 0.85);
-            border: 1px solid rgba(168, 85, 247, 0.55);
-            color: #f3e8ff;
-            padding: 9px 15px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            box-shadow: 0 0 15px rgba(106, 13, 173, 0.45);
-            display: none;
-        }
-        #geri-sayim-kutu {
-            position: fixed;
-            bottom: 22px;
-            left: 50%;
-            transform: translateX(-50%);
-            text-align: center;
-            z-index: 20;
-            background: rgba(20, 6, 42, 0.82);
-            border: 1px solid rgba(168, 85, 247, 0.45);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            padding: 10px 20px;
-            border-radius: 16px;
-            box-shadow: 0 0 25px rgba(106, 13, 173, 0.5);
-            pointer-events: none;
-            width: max-content;
-            max-width: 92vw;
-        }
-        #geri-sayim-baslik {
-            font-size: 11px;
-            text-transform: uppercase;
-            letter-spacing: 1.8px;
-            color: #d8b4fe;
-            margin-bottom: 5px;
-            font-weight: 600;
-        }
-        #sayac {
-            display: flex;
-            justify-content: center;
-            gap: 14px;
-            font-variant-numeric: tabular-nums;
-        }
-        .zaman-birim { display: flex; flex-direction: column; align-items: center; min-width: 42px; }
-        .zaman-sayi {
-            font-size: 20px;
-            font-weight: 800;
-            color: #ffffff;
-            text-shadow: 0 0 10px rgba(106, 13, 173, 0.95);
-        }
-        .zaman-etiket {
-            font-size: 9px;
-            color: #c084fc;
-            letter-spacing: 0.8px;
-            margin-top: 2px;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sana Bir Sürprizim Var 💜</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background:
+        linear-gradient(rgba(15, 5, 30, 0.72), rgba(7, 2, 15, 0.85)),
+        url("arkaplan.jpg") center / cover no-repeat fixed,
+        radial-gradient(circle at top, #2e1065 0%, #0f051e 65%, #07020f 100%);
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow: hidden;
+      padding: 20px;
+      text-align: center;
+    }
+
+    /* Ses Butonu */
+    .sound-btn {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(192, 132, 252, 0.4);
+      background: rgba(34, 10, 66, 0.75);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 100;
+    }
+
+    /* Giriş: Kutuyu Aç Ekranı */
+    #introScreen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+      z-index: 10;
+      animation: fadeIn 0.6s ease;
+    }
+
+    .gift-box {
+      font-size: 5rem;
+      cursor: pointer;
+      animation: bounce 1.8s infinite ease-in-out;
+      filter: drop-shadow(0 0 25px rgba(168, 85, 247, 0.8));
+      user-select: none;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-12px) scale(1.06); }
+    }
+
+    #btnOpenBox {
+      background: linear-gradient(135deg, #a855f7, #7e22ce);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 32px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 25px rgba(168, 85, 247, 0.55);
+    }
+
+    /* Ana Ekran */
+    #mainScreen {
+      display: none;
+      width: 100%;
+      max-width: 440px;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      z-index: 2;
+      animation: fadeIn 0.7s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* Büyük 3D Mor Kalp + İçinde Yazı */
+    .heart-container {
+      position: relative;
+      width: 240px;
+      height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+      animation: beat 1.25s infinite ease-in-out;
+    }
+
+    .heart-container.fast-beat {
+      animation: beatFast 0.48s infinite ease-in-out;
+    }
+
+    .heart-svg {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 0 28px rgba(168, 85, 247, 0.85))
+              drop-shadow(0 0 55px rgba(147, 51, 234, 0.5));
+    }
+
+    .heart-text {
+      position: relative;
+      z-index: 3;
+      max-width: 170px;
+      font-size: 1.12rem;
+      font-weight: 700;
+      line-height: 1.32;
+      color: #ffffff;
+      text-shadow: 0 2px 12px rgba(25, 0, 50, 0.85);
+      margin-top: -16px;
+      user-select: none;
+    }
+
+    @keyframes beat {
+      0%, 100% { transform: scale(1); }
+      14% { transform: scale(1.08); }
+      28% { transform: scale(1); }
+      42% { transform: scale(1.05); }
+      70% { transform: scale(1); }
+    }
+
+    @keyframes beatFast {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.16); }
+      50% { transform: scale(0.98); }
+      75% { transform: scale(1.13); }
+    }
+
+    #question {
+      font-size: 1.22rem;
+      font-weight: 600;
+      color: #f3e8ff;
+      min-height: 32px;
+      text-shadow: 0 0 14px rgba(192, 132, 252, 0.55);
+      transition: all 0.25s ease;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      width: 100%;
+      min-height: 70px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .action-btn {
+      border: none;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  box-shadow 0.25s ease,
+                  background 0.25s ease;
+      padding: 14px 24px;
+      color: #fff;
+    }
+
+    #btnYes {
+      background: linear-gradient(135deg, #a855f7, #7e22ce);
+      box-shadow: 0 6px 25px rgba(168, 85, 247, 0.55);
+      z-index: 20;
+    }
+
+    #btnYes.fullscreen-yes {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      border-radius: 0;
+      font-size: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      z-index: 999;
+      box-shadow: none;
+      background: radial-gradient(circle, #a855f7 0%, #6b21a8 65%, #3b0764 100%);
+      animation: pulseFull 1.4s infinite ease-in-out;
+    }
+
+    @keyframes pulseFull {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.12); }
+    }
+
+    #btnNo {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(8px);
+      z-index: 15;
+    }
+
+    #bigLoveMsg {
+      display: none;
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: #e9d5ff;
+      text-shadow: 0 0 22px rgba(192, 132, 252, 0.95);
+      animation: fadeIn 0.5s ease;
+    }
+
+    #statusMsg {
+      font-size: 1.1rem;
+      color: #d8b4fe;
+      min-height: 24px;
+      font-weight: 600;
+      text-shadow: 0 0 12px rgba(168, 85, 247, 0.6);
+    }
+
+    /* 16 Ocak Geri Sayım */
+    .countdown-box {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(34, 10, 66, 0.78);
+      border: 1px solid rgba(192, 132, 252, 0.3);
+      backdrop-filter: blur(10px);
+      padding: 10px 18px;
+      border-radius: 16px;
+      font-size: 0.85rem;
+      color: #e9d5ff;
+      white-space: nowrap;
+      z-index: 5;
+    }
+
+    .countdown-box span {
+      color: #c084fc;
+      font-weight: 700;
+    }
+
+    /* Mor Çiçek Konfeti */
+    .confetti-flower {
+      position: fixed;
+      top: -40px;
+      font-size: 1.65rem;
+      pointer-events: none;
+      z-index: 1001;
+      animation: confettiFall linear forwards;
+    }
+
+    @keyframes confettiFall {
+      0% {
+        transform: translateY(-20px) rotate(0deg) scale(0.9);
+        opacity: 1;
+      }
+      85% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(108vh) rotate(540deg) scale(1.2);
+        opacity: 0;
+      }
+    }
+  </style>
 </head>
 <body>
-    <div id="baslat-ekrani">
-        <div class="baslat-kalp">💜</div>
-        <button class="baslat-buton" type="button">Sürprizi Aç</button>
-        <div class="baslat-alt">Müzik ve animasyon için dokun</div>
+
+  <!-- Ses Aç/Kapat -->
+  <button class="sound-btn" id="soundBtn" title="Sesi Aç/Kapat">🔇</button>
+  <audio id="bgMusic" loop>
+    <source src="muzik.mp3" type="audio/mpeg" />
+  </audio>
+
+  <!-- 1. Ekran: Kutuyu Aç -->
+  <div id="introScreen">
+    <div class="gift-box" id="giftBox">🎁</div>
+    <button id="btnOpenBox">Kutuyu Aç 💜</button>
+  </div>
+
+  <!-- 2. Ekran: Ana Sürpriz -->
+  <div id="mainScreen">
+    <!-- Büyük 3D Mor Kalp + İçinde Yazı -->
+    <div class="heart-container" id="heartContainer">
+      <svg class="heart-svg" viewBox="0 0 200 185" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="heartGrad" cx="35%" cy="28%" r="75%">
+            <stop offset="0%" stop-color="#e9d5ff" />
+            <stop offset="32%" stop-color="#a855f7" />
+            <stop offset="72%" stop-color="#7e22ce" />
+            <stop offset="100%" stop-color="#3b0764" />
+          </radialGradient>
+        </defs>
+        <path
+          fill="url(#heartGrad)"
+          d="M100 175 C100 175 18 122 18 62 C18 30 42 10 68 10 C84 10 95 20 100 32 C105 20 116 10 132 10 C158 10 182 30 182 62 C182 122 100 175 100 175 Z"
+        />
+      </svg>
+      <div class="heart-text">Seni çooook seviyorummm biricik hamsim</div>
     </div>
 
-    <button id="ses-btn" type="button">🔊 Müzik Açık</button>
+    <p id="question">Sen de beni seviyor musun?</p>
 
-    <audio id="ozel-muzik" loop playsinline preload="auto">
-        <source src="./m%C3%BCzik.mp3" type="audio/mpeg">
-        <source src="./muzik.mp3" type="audio/mpeg">
-    </audio>
-
-    <canvas id="sahne"></canvas>
-
-    <div id="geri-sayim-kutu">
-        <div id="geri-sayim-baslik">16 Ocak'a Kalan Süre</div>
-        <div id="sayac">
-            <div class="zaman-birim"><span class="zaman-sayi" id="gun">00</span><span class="zaman-etiket">GÜN</span></div>
-            <div class="zaman-birim"><span class="zaman-sayi" id="saat">00</span><span class="zaman-etiket">SAAT</span></div>
-            <div class="zaman-birim"><span class="zaman-sayi" id="dakika">00</span><span class="zaman-etiket">DAKİKA</span></div>
-            <div class="zaman-birim"><span class="zaman-sayi" id="saniye">00</span><span class="zaman-etiket">SANİYE</span></div>
-        </div>
+    <div class="buttons" id="buttonGroup">
+      <button class="action-btn" id="btnYes">Ben de seni seviyorum</button>
+      <button class="action-btn" id="btnNo">Hayır</button>
     </div>
 
-    <script>
-        // 1. CANLI 16 OCAK GERİ SAYIMI
-        function geriSayimiGuncelle() {
-            const simdi = new Date();
-            let yil = simdi.getFullYear();
-            let hedef = new Date(yil, 0, 16, 0, 0, 0);
-            if (simdi > hedef) hedef = new Date(yil + 1, 0, 16, 0, 0, 0);
+    <div id="bigLoveMsg">Seni çoook seviyorummm 💜</div>
+    <p id="statusMsg"></p>
+  </div>
 
-            const fark = hedef - simdi;
-            document.getElementById('gun').textContent = String(Math.floor(fark / 86400000)).padStart(2, '0');
-            document.getElementById('saat').textContent = String(Math.floor((fark / 3600000) % 24)).padStart(2, '0');
-            document.getElementById('dakika').textContent = String(Math.floor((fark / 60000) % 60)).padStart(2, '0');
-            document.getElementById('saniye').textContent = String(Math.floor((fark / 1000) % 60)).padStart(2, '0');
-        }
-        setInterval(geriSayimiGuncelle, 1000);
-        geriSayimiGuncelle();
+  <!-- 16 Ocak Geri Sayım -->
+  <div class="countdown-box" id="countdown">
+    16 Ocak'a kalan: <span>hesaplanıyor...</span>
+  </div>
 
-        // 2. MÜZİK VE BAŞLATMA KONTROLÜ
-        const audioEl = document.getElementById('ozel-muzik');
-        const sesBtn = document.getElementById('ses-btn');
-        const baslatEkrani = document.getElementById('baslat-ekrani');
-        let sahneBasladi = false;
-        let acilis = 0;
-        let zaman = 0;
+  <script>
+    // Uygulamandaki gizli kanal adını buraya yaz (birebir aynı olmalı)
+    const NTFY_CHANNEL = "hamsi_ozel_948271";
 
-        function baslatHerSeyi() {
-            if (!sahneBasladi) {
-                sahneBasladi = true;
-                baslatEkrani.classList.add('gizle');
-                sesBtn.style.display = 'block';
-            }
-            audioEl.muted = false;
-            audioEl.volume = 1.0;
-            const istek = audioEl.play();
-            if (istek !== undefined) {
-                istek.then(() => {
-                    sesBtn.textContent = '🔊 Müzik Açık';
-                }).catch(() => {
-                    sesBtn.textContent = '▶️ Müziği Başlat';
-                });
-            }
-        }
+    const introScreen = document.getElementById("introScreen");
+    const mainScreen = document.getElementById("mainScreen");
+    const btnOpenBox = document.getElementById("btnOpenBox");
+    const giftBox = document.getElementById("giftBox");
 
-        baslatEkrani.addEventListener('click', baslatHerSeyi);
-        baslatEkrani.addEventListener('touchend', (e) => {
-            e.preventDefault();
-            baslatHerSeyi();
-        }, { passive: false });
+    const soundBtn = document.getElementById("soundBtn");
+    const bgMusic = document.getElementById("bgMusic");
+    let isPlaying = false;
 
-        sesBtn.addEventListener('click', () => {
-            if (audioEl.paused) {
-                audioEl.play().then(() => {
-                    sesBtn.textContent = '🔊 Müzik Açık';
-                });
-            } else {
-                audioEl.pause();
-                sesBtn.textContent = '🔇 Müzik Kapalı';
-            }
+    const heartContainer = document.getElementById("heartContainer");
+    const btnYes = document.getElementById("btnYes");
+    const btnNo = document.getElementById("btnNo");
+    const questionEl = document.getElementById("question");
+    const buttonGroup = document.getElementById("buttonGroup");
+    const bigLoveMsg = document.getElementById("bigLoveMsg");
+    const statusMsg = document.getElementById("statusMsg");
+
+    const noMessages = [
+      "Emin misin?",
+      "Gerçekten mi? Bir daha düşün...",
+      "Bak kalbim kırılıyor ama...",
+      "Son şansın, emin misin?",
+      "Tamam, başka seçeneğin kalmadı!"
+    ];
+
+    let noCount = 0;
+
+    function openGift() {
+      introScreen.style.display = "none";
+      mainScreen.style.display = "flex";
+      bgMusic.play().then(() => {
+        isPlaying = true;
+        soundBtn.textContent = "🔊";
+      }).catch(() => {});
+    }
+
+    btnOpenBox.addEventListener("click", openGift);
+    giftBox.addEventListener("click", openGift);
+
+    soundBtn.addEventListener("click", () => {
+      if (isPlaying) {
+        bgMusic.pause();
+        isPlaying = false;
+        soundBtn.textContent = "🔇";
+      } else {
+        bgMusic.play().then(() => {
+          isPlaying = true;
+          soundBtn.textContent = "🔊";
+        }).catch(() => {});
+      }
+    });
+
+    btnNo.addEventListener("click", () => {
+      noCount++;
+
+      if (noCount < 5) {
+        questionEl.textContent = noMessages[noCount - 1];
+        const scale = 1 + noCount * 0.2;
+        btnYes.style.transform = `scale(${scale})`;
+
+        btnNo.style.position = "fixed";
+        const maxX = window.innerWidth - btnNo.offsetWidth - 24;
+        const maxY = window.innerHeight - btnNo.offsetHeight - 100;
+        const randomX = Math.max(20, Math.floor(Math.random() * maxX));
+        const randomY = Math.max(70, Math.floor(Math.random() * maxY));
+        btnNo.style.left = `${randomX}px`;
+        btnNo.style.top = `${randomY}px`;
+      } else {
+        btnNo.style.display = "none";
+        questionEl.textContent = noMessages[4];
+        btnYes.textContent = "Ben de seni seviyorum 💜";
+        btnYes.style.transform = "none";
+        btnYes.classList.add("fullscreen-yes");
+      }
+    });
+
+    btnYes.addEventListener("click", async () => {
+      // Kalp hızlı atsın, mor çiçek konfeti yağsın
+      heartContainer.classList.add("fast-beat");
+      launchPurpleFlowerConfetti();
+
+      // Eğer tam ekran olduysa normale döndür ki kalp ve çiçekler görünsün
+      btnYes.classList.remove("fullscreen-yes");
+      btnYes.style.display = "none";
+      btnNo.style.display = "none";
+      buttonGroup.style.display = "none";
+      questionEl.style.display = "none";
+
+      // Final yazıları
+      bigLoveMsg.style.display = "block";
+      statusMsg.textContent = "Mesaj kutunu kontrol et 💜";
+
+      try {
+        await fetch(`https://ntfy.sh/${NTFY_CHANNEL}`, {
+          method: "POST",
+          body: "Seni seviyorum!"
         });
+      } catch (e) {
+        // Sessizce geç
+      }
+    });
 
-        // 3. SAHNE VE ÇİZİMLER
-        const canvas = document.getElementById('sahne');
-        const ctx = canvas.getContext('2d');
-        let W, H, dpr;
+    function launchPurpleFlowerConfetti() {
+      const flowers = ["💜", "🌸", "🪻", "🌺", "💐", "✨"];
+      let count = 0;
 
-        function boyutlandir() {
-            dpr = Math.min(window.devicePixelRatio || 1, 2);
-            W = window.innerWidth;
-            H = window.innerHeight;
-            canvas.width = W * dpr;
-            canvas.height = H * dpr;
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const interval = setInterval(() => {
+        for (let i = 0; i < 6; i++) {
+          const el = document.createElement("div");
+          el.className = "confetti-flower";
+          el.textContent = flowers[Math.floor(Math.random() * flowers.length)];
+          el.style.left = `${Math.random() * 100}vw`;
+          el.style.fontSize = `${1.2 + Math.random() * 1.1}rem`;
+          el.style.animationDuration = `${2.2 + Math.random() * 2}s`;
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 4500);
         }
-        window.addEventListener('resize', boyutlandir);
-        boyutlandir();
+        count++;
+        if (count > 8) clearInterval(interval);
+      }, 260);
+    }
 
-        let hedefEgimX = 0, hedefEgimY = 0;
-        let egimX = 0, egimY = 0;
+    // 16 Ocak Geri Sayım
+    function updateCountdown() {
+      const now = new Date();
+      let targetYear = now.getFullYear();
+      let target = new Date(targetYear, 0, 16, 0, 0, 0);
 
-        function etkilesimGuncelle(clientX, clientY) {
-            hedefEgimX = ((clientX / W) - 0.5) * 24;
-            hedefEgimY = ((clientY / H) - 0.5) * 16;
-        }
-        window.addEventListener('mousemove', e => etkilesimGuncelle(e.clientX, e.clientY));
-        window.addEventListener('touchmove', e => {
-            if (e.touches.length > 0) etkilesimGuncelle(e.touches[0].clientX, e.touches[0].clientY);
-        }, { passive: true });
+      if (now > target) {
+        target = new Date(targetYear + 1, 0, 16, 0, 0, 0);
+      }
 
-        const yildizlar = Array.from({ length: 85 }, () => ({
-            x: Math.random(),
-            y: Math.random(),
-            r: 0.8 + Math.random() * 1.8,
-            faz: Math.random() * Math.PI * 2,
-            hiz: 0.015 + Math.random() * 0.02
-        }));
+      const diff = target - now;
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diff / (1000 * 60)) % 60);
+      const secs = Math.floor((diff / 1000) % 60);
 
-        // KAPALI BEYAZ ŞAKAYIK GONCASI
-        function sakayikOlustur() {
-            const c = document.createElement('canvas');
-            c.width = 360;
-            c.height = 360;
-            const g = c.getContext('2d');
-            const cx = 180, cy = 180;
+      document.getElementById("countdown").innerHTML =
+        `16 Ocak'a kalan: <span>${days}g ${hours}s ${mins}d ${secs}sn</span>`;
+    }
 
-            for (let i = 0; i < 7; i++) {
-                const a = (i / 7) * Math.PI * 2 + 0.2;
-                g.save();
-                g.translate(cx + Math.cos(a) * 92, cy + Math.sin(a) * 92);
-                g.rotate(a);
-                g.fillStyle = '#264d2c';
-                g.beginPath();
-                g.ellipse(14, 0, 34, 15, 0, 0, Math.PI * 2);
-                g.fill();
-                g.restore();
-            }
-
-            const katmanlar = 7;
-            for (let k = 0; k < katmanlar; k++) {
-                const oran = 1 - k / katmanlar;
-                const yaricap = 108 * oran + 16;
-                const adet = Math.max(5, Math.round(12 * oran));
-
-                for (let j = 0; j < adet; j++) {
-                    const aci = (j / adet) * Math.PI * 2 + k * 0.78;
-                    const px = cx + Math.cos(aci) * (yaricap * 0.42);
-                    const py = cy + Math.sin(aci) * (yaricap * 0.42);
-
-                    g.save();
-                    g.translate(px, py);
-                    g.rotate(aci + Math.PI / 2);
-
-                    const grad = g.createRadialGradient(0, -yaricap * 0.15, 4, 0, 0, yaricap * 0.78);
-                    grad.addColorStop(0, '#ffffff');
-                    grad.addColorStop(0.68, '#f5f6fa');
-                    grad.addColorStop(1, '#cfd5e3');
-
-                    g.fillStyle = grad;
-                    g.shadowColor = 'rgba(15, 20, 40, 0.32)';
-                    g.shadowBlur = 10;
-                    g.shadowOffsetY = 3;
-
-                    g.beginPath();
-                    g.ellipse(0, 0, yaricap * 0.56, yaricap * 0.44, 0, 0, Math.PI * 2);
-                    g.fill();
-
-                    g.strokeStyle = 'rgba(255, 255, 255, 0.9)';
-                    g.lineWidth = 1.4;
-                    g.stroke();
-                    g.restore();
-                }
-            }
-            return c;
-        }
-        const sakayikResmi = sakayikOlustur();
-
-        // SİMETRİK KALP YOLU
-        function kalpYolu(boyut) {
-            const s = boyut / 16;
-            ctx.beginPath();
-            ctx.moveTo(0, -4.5 * s);
-            ctx.bezierCurveTo(-4.5 * s, -12.5 * s, -17.5 * s, -6.5 * s, -16.5 * s, 3.5 * s);
-            ctx.bezierCurveTo(-15.5 * s, 11.5 * s, -5.5 * s, 15.5 * s, 0, 19.5 * s);
-            ctx.bezierCurveTo(5.5 * s, 15.5 * s, 15.5 * s, 11.5 * s, 16.5 * s, 3.5 * s);
-            ctx.bezierCurveTo(17.5 * s, -6.5 * s, 4.5 * s, -12.5 * s, 0, -4.5 * s);
-            ctx.closePath();
-        }
-
-        // #6a0dad MOR KALP VE İÇİNE TAM OTURAN BEYAZ YAZI
-        function morKalpCiz(merkezX, merkezY, boyut, yaziOpaklik) {
-            ctx.save();
-            ctx.translate(merkezX, merkezY);
-
-            const hale = ctx.createRadialGradient(0, boyut * 0.15, boyut * 0.1, 0, boyut * 0.15, boyut * 1.5);
-            hale.addColorStop(0, 'rgba(106, 13, 173, 0.55)');
-            hale.addColorStop(0.6, 'rgba(106, 13, 173, 0.16)');
-            hale.addColorStop(1, 'rgba(106, 13, 173, 0)');
-            ctx.fillStyle = hale;
-            ctx.beginPath();
-            ctx.arc(0, boyut * 0.15, boyut * 1.5, 0, Math.PI * 2);
-            ctx.fill();
-
-            const derinlikKatman = 10;
-            for (let d = derinlikKatman; d >= 0; d--) {
-                ctx.save();
-                ctx.translate(d * 0.55, d * 0.75);
-                kalpYolu(boyut);
-                if (d === 0) {
-                    const grad = ctx.createRadialGradient(-boyut * 0.3, -boyut * 0.15, boyut * 0.05, 0, boyut * 0.2, boyut * 1.3);
-                    grad.addColorStop(0, '#9b30ff');
-                    grad.addColorStop(0.4, '#6a0dad');
-                    grad.addColorStop(0.85, '#4b0082');
-                    grad.addColorStop(1, '#2b004a');
-                    ctx.fillStyle = grad;
-                    ctx.shadowColor = 'rgba(106, 13, 173, 0.85)';
-                    ctx.shadowBlur = 26;
-                    ctx.fill();
-
-                    ctx.strokeStyle = 'rgba(225, 190, 255, 0.45)';
-                    ctx.lineWidth = 2;
-                    ctx.stroke();
-                } else {
-                    ctx.fillStyle = '#250040';
-                    ctx.fill();
-                }
-                ctx.restore();
-            }
-
-            if (yaziOpaklik > 0.01) {
-                ctx.save();
-                kalpYolu(boyut);
-                ctx.clip();
-
-                ctx.globalAlpha = yaziOpaklik;
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-
-                const fontBoyutu = Math.max(13, Math.round(boyut * 0.142));
-                ctx.font = `800 ${fontBoyutu}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
-
-                ctx.lineJoin = 'round';
-                ctx.strokeStyle = 'rgba(26, 2, 48, 0.92)';
-                ctx.lineWidth = Math.max(2.5, fontBoyutu * 0.18);
-                ctx.fillStyle = '#ffffff';
-                ctx.shadowColor = 'rgba(255, 255, 255, 0.9)';
-                ctx.shadowBlur = 10;
-
-                const yaziMerkezY = boyut * 0.18;
-                const satirAraligi = fontBoyutu * 0.68;
-
-                ctx.strokeText('Seni çok seviyorum', 0, yaziMerkezY - satirAraligi);
-                ctx.fillText('Seni çok seviyorum', 0, yaziMerkezY - satirAraligi);
-
-                ctx.strokeText('biricik hamsim', 0, yaziMerkezY + satirAraligi);
-                ctx.fillText('biricik hamsim', 0, yaziMerkezY + satirAraligi);
-
-                ctx.restore();
-            }
-
-            ctx.restore();
-        }
-
-        function ciz() {
-            requestAnimationFrame(ciz);
-            zaman += 0.03;
-
-            egimX += (hedefEgimX - egimX) * 0.08;
-            egimY += (hedefEgimY - egimY) * 0.08;
-
-            ctx.clearRect(0, 0, W, H);
-
-            for (const y of yildizlar) {
-                y.faz += y.hiz;
-                const op = 0.25 + Math.sin(y.faz) * 0.35;
-                ctx.fillStyle = `rgba(216, 180, 254, ${Math.max(0.05, op)})`;
-                ctx.beginPath();
-                ctx.arc(y.x * W + egimX * 0.4, y.y * H + egimY * 0.4, y.r, 0, Math.PI * 2);
-                ctx.fill();
-            }
-
-            const dikeyEkran = H > W;
-            const merkezX = W * 0.5 + egimX * 0.5;
-            const merkezY = H * (dikeyEkran ? 0.40 : 0.43) + egimY * 0.5;
-            const temelBoyut = dikeyEkran ? Math.min(W * 0.36, H * 0.23) : Math.min(W * 0.21, H * 0.32);
-
-            if (sahneBasladi && acilis < 1) acilis += 0.025;
-            const yumusakAcilis = 1 - Math.pow(1 - Math.min(acilis, 1), 3);
-            const nabiz = acilis >= 1 ? (1 + Math.sin(zaman * 2.5) * 0.03) : Math.max(0.01, yumusakAcilis);
-            const kalpBoyut = temelBoyut * nabiz;
-            const yaziOpaklik = acilis > 0.55 ? Math.min((acilis - 0.55) * 2.2, 1) : 0;
-
-            const cicekBoyut = temelBoyut * (dikeyEkran ? 0.72 : 0.82);
-            const yatayUzaklik = dikeyEkran ? temelBoyut * 1.15 : temelBoyut * 1.45;
-
-            const solX = merkezX - yatayUzaklik - egimX * 0.35;
-            const sagX = merkezX + yatayUzaklik - egimX * 0.35;
-
-            ctx.drawImage(sakayikResmi, solX - cicekBoyut * 0.5, merkezY - cicekBoyut * 0.65 + Math.sin(zaman) * 4, cicekBoyut, cicekBoyut);
-            ctx.drawImage(sakayikResmi, solX - cicekBoyut * 0.35, merkezY + cicekBoyut * 0.22 + Math.cos(zaman * 1.1) * 4, cicekBoyut * 0.82, cicekBoyut * 0.82);
-
-            ctx.drawImage(sakayikResmi, sagX - cicekBoyut * 0.5, merkezY - cicekBoyut * 0.65 + Math.sin(zaman + 1) * 4, cicekBoyut, cicekBoyut);
-            ctx.drawImage(sakayikResmi, sagX - cicekBoyut * 0.47, merkezY + cicekBoyut * 0.22 + Math.cos(zaman * 1.1 + 1) * 4, cicekBoyut * 0.82, cicekBoyut * 0.82);
-
-            if (sahneBasladi) {
-                morKalpCiz(merkezX, merkezY, kalpBoyut, yaziOpaklik);
-            }
-        }
-
-        ciz();
-    </script>
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+  </script>
 </body>
 </html>
