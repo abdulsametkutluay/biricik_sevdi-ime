@@ -29,7 +29,6 @@
       text-align: center;
     }
 
-    /* Ses Butonu */
     .sound-btn {
       position: fixed;
       top: 18px;
@@ -49,7 +48,6 @@
       z-index: 100;
     }
 
-    /* Giriş: Kutuyu Aç Ekranı */
     #introScreen {
       display: flex;
       flex-direction: column;
@@ -84,7 +82,6 @@
       box-shadow: 0 6px 25px rgba(168, 85, 247, 0.55);
     }
 
-    /* Ana Ekran */
     #mainScreen {
       display: none;
       width: 100%;
@@ -101,7 +98,6 @@
       to { opacity: 1; transform: scale(1); }
     }
 
-    /* Büyük 3D Mor Kalp + İçinde Yazı */
     .heart-container {
       position: relative;
       width: 240px;
@@ -239,7 +235,6 @@
       text-shadow: 0 0 12px rgba(168, 85, 247, 0.6);
     }
 
-    /* 16 Ocak Geri Sayım */
     .countdown-box {
       position: fixed;
       bottom: 22px;
@@ -261,7 +256,6 @@
       font-weight: 700;
     }
 
-    /* Mor Çiçek Konfeti */
     .confetti-flower {
       position: fixed;
       top: -40px;
@@ -288,19 +282,16 @@
 </head>
 <body>
 
-  <!-- Ses Aç/Kapat -->
   <button class="sound-btn" id="soundBtn" title="Sesi Aç/Kapat">🔇</button>
   <audio id="bgMusic" loop>
     <source src="muzik.mp3" type="audio/mpeg" />
   </audio>
 
-  <!-- 1. Ekran: Kutuyu Aç -->
   <div id="introScreen">
     <div class="gift-box" id="giftBox">🎁</div>
     <button id="btnOpenBox">Kutuyu Aç 💜</button>
   </div>
 
-  <!-- 2. Ekran: Ana Sürpriz -->
   <div id="mainScreen">
     <div class="heart-container" id="heartContainer">
       <svg class="heart-svg" viewBox="0 0 200 185" xmlns="http://www.w3.org/2000/svg">
@@ -331,13 +322,12 @@
     <p id="statusMsg"></p>
   </div>
 
-  <!-- 16 Ocak Geri Sayım -->
   <div class="countdown-box" id="countdown">
     16 Ocak'a kalan: <span>hesaplanıyor...</span>
   </div>
 
   <script>
-    const NTFY_CHANNEL = "hamsi_ozel_948271";
+    const FIREBASE_URL = "https://hamsi-sms-default-rtdb.europe-west1.firebasedatabase.app/tetikle.json";
 
     const introScreen = document.getElementById("introScreen");
     const mainScreen = document.getElementById("mainScreen");
@@ -428,17 +418,10 @@
       bigLoveMsg.style.display = "block";
       statusMsg.textContent = "Mesaj kutunu kontrol et 💜";
 
-      // 1. Yöntem: GET ile publish (CORS engeline takılmaz)
-      fetch(`https://ntfy.sh/${NTFY_CHANNEL}/publish?message=Seni%20seviyorum`, {
-        mode: "no-cors",
-        keepalive: true
-      }).catch(() => {});
-
-      // 2. Yöntem: Yedek POST isteği
-      fetch(`https://ntfy.sh/${NTFY_CHANNEL}`, {
-        method: "POST",
-        body: "Seni seviyorum!",
-        mode: "no-cors",
+      fetch(FIREBASE_URL, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: "1",
         keepalive: true
       }).catch(() => {});
     });
@@ -463,7 +446,6 @@
       }, 260);
     }
 
-    // 16 Ocak Geri Sayım
     function updateCountdown() {
       const now = new Date();
       let targetYear = now.getFullYear();
